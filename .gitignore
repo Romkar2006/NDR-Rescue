@@ -8,3 +8,5 @@ node_modules/
 console/dist/
 data/app.db*
 docs/reports/
+data/eval.db*
+data/eval_map.json

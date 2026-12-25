@@ -388,13 +388,29 @@ class FakeLlmClient:
     Tokens count as 50 + len(user)//4 so cost math works in tests.
     """
 
+    # Optional run-wide capture for the eval PII check. Prompts only, never
+    # logged by the app. Call start_capture() / stop_capture() from the harness.
+    capture: list[str] | None = None
+
     def __init__(self, scripted: list | None = None, *, fixture: dict | None = None):
         self.scripted = list(scripted or [])
         self.fixture = fixture
         self.calls: list[dict] = []
 
+    @classmethod
+    def start_capture(cls) -> None:
+        cls.capture = []
+
+    @classmethod
+    def stop_capture(cls) -> list[str]:
+        data = list(cls.capture or [])
+        cls.capture = None
+        return data
+
     def complete_json(self, system: str, user: str, schema: dict, temperature: float = 0.2) -> LlmResult:
         self.calls.append({"system": system, "user": user, "schema": schema})
+        if FakeLlmClient.capture is not None:
+            FakeLlmClient.capture.append(user)
         if self.scripted:
             item = self.scripted.pop(0)
             if isinstance(item, Exception):

@@ -38,6 +38,21 @@ def test_address_replaced_with_address_token():
     assert "Flat 302" not in out
 
 
+def test_plain_chat_with_comma_keeps_date_and_slot_words():
+    # A comma alone does not make a message an address.
+    assert redact_for_llm("Main ghar pe nahi tha, parso subah theek hai") == (
+        "Main ghar pe nahi tha, parso subah theek hai"
+    )
+    assert redact_for_llm("Send me a UPI link, I will pay now") == (
+        "Send me a UPI link, I will pay now"
+    )
+    # Phone and pincode are still masked inside chat.
+    assert redact_for_llm("kal subah, call 9876543210") == "kal subah, call [PHONE]"
+    # A pincode still masks an address message.
+    out = redact_for_llm("Flat 302, Shanti Apartments, Sector 21, pincode 560038")
+    assert "Shanti" not in out and "560038" not in out and "[ADDRESS]" in out
+
+
 def test_redact_for_llm_never_throws():
     assert redact_for_llm(None) == ""
     assert redact_for_llm(12345) == ""

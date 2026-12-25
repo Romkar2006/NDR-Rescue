@@ -33,31 +33,54 @@ def _mask_numbers(text: str) -> str:
     return text
 
 
+# Words that show a message is about an address even when the parser found
+# no landmark or pincode yet.
+_ADDRESS_SIGNAL_WORDS = (
+    "address", "pata", "पता", "मुखपता", "முகவரி", "house", "flat",
+    "plot", "sector", "nagar", "colony", "lane", "cross", "apartment", "road",
+    "street", "floor", "block", "landmark", "pincode", "pin code", "पिनकोड",
+    "பின்கோடு",
+)
+
+
+def _looks_like_address(text: str, parsed: dict) -> bool:
+    """True only when the parser found address parts or the text names one."""
+    if parsed.get("ok") or parsed.get("landmark"):
+        return True
+    if parsed.get("pincode") or parsed.get("pincode_candidate"):
+        return True
+    low = text.lower()
+    return any(word in low for word in _ADDRESS_SIGNAL_WORDS)
+
+
 def redact_for_llm(text) -> str:
     """Mask phone, pincode and address spans before text goes to the LLM.
 
-    Order: address spans first (from the local parser), then phones, then
-    long digit runs, then any remaining 6-digit number. Never throws.
+    Address spans are replaced only when the message looks like an address
+    (parser found parts, or it names an address). Plain chat with a comma
+    ("Haan chahiye, parso subah") keeps its date and slot words. Phones,
+    long digit runs and 6-digit pincodes are always masked. Never throws.
     """
     if not isinstance(text, str):
         return ""
     try:
         out = text
         parsed = parse_address_local(text)
-        spans = parsed.get("spans") or {}
-        replacements = []
-        for key, label in (
-            ("line1_span", "[ADDRESS]"),
-            ("landmark_span", "[ADDRESS]"),
-            ("pincode_span", "[PIN]"),
-        ):
-            span = spans.get(key)
-            if isinstance(span, str) and span.strip():
-                replacements.append((span, label))
-        # Replace longer spans first so a line1 span that contains a shorter
-        # span is not split.
-        for span, label in sorted(replacements, key=lambda x: -len(x[0])):
-            out = out.replace(span, label)
+        if _looks_like_address(text, parsed):
+            spans = parsed.get("spans") or {}
+            replacements = []
+            for key, label in (
+                ("line1_span", "[ADDRESS]"),
+                ("landmark_span", "[ADDRESS]"),
+                ("pincode_span", "[PIN]"),
+            ):
+                span = spans.get(key)
+                if isinstance(span, str) and span.strip():
+                    replacements.append((span, label))
+            # Replace longer spans first so a line1 span that contains a shorter
+            # span is not split.
+            for span, label in sorted(replacements, key=lambda x: -len(x[0])):
+                out = out.replace(span, label)
         out = _mask_numbers(out)
         return out
     except Exception:

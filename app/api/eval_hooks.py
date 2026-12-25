@@ -7,6 +7,7 @@ The two eval hooks are graded: keep their paths and shapes exact.
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
@@ -55,7 +56,7 @@ def create_eval_conversation(
 ):
     # Lazy imports: the TMS and agent modules land in stage S1/S2.
     from app.tms.client import TmsClient
-    from app.tms.errors import TmsNotFound, TmsUnavailable
+    from app.tms.errors import TmsError, TmsNotFound
     from app.workflow import lifecycle
 
     tms = TmsClient(api_key=body.tms_api_key)
@@ -94,9 +95,11 @@ def create_eval_conversation(
     except TmsNotFound:
         db.rollback()
         raise HTTPException(status_code=404, detail="awb not found")
-    except TmsUnavailable:
+    except TmsError:
         db.rollback()
-        raise HTTPException(status_code=502, detail="tms_unavailable")
+        return JSONResponse(status_code=502, content={"error": "tms_unavailable"})
+    finally:
+        tms.close()
 
     return {
         "conversation_id": conv.id,
@@ -120,15 +123,18 @@ def post_eval_message(
         raise HTTPException(status_code=404, detail="conversation not found")
 
     tms = TmsClient(api_key=conv.tms_api_key)
-    with lifecycle.conversation_lock(conversation_id):
-        # Reload: another turn may have changed the row while we waited.
-        db.expire(conv)
-        try:
-            messages = lifecycle.post_customer_message(db, tms, conv, body.text)
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
+    try:
+        with lifecycle.conversation_lock(conversation_id):
+            # Reload: another turn may have changed the row while we waited.
+            db.expire(conv)
+            try:
+                messages = lifecycle.post_customer_message(db, tms, conv, body.text)
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+    finally:
+        tms.close()
     return {"messages": [{"text": m.text} for m in messages]}
 
 

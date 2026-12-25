@@ -18,7 +18,9 @@ from fastapi.staticfiles import StaticFiles
 from app.api import eval_hooks
 from app.config import get_settings, workers_enabled
 from app.db import init_db
+from app.policy.pii import redact_for_log
 from app.workflow.lifecycle import run_worker_loop
+from app.workflow.poller import run_poll_loop
 
 logger = logging.getLogger("dellivery.main")
 
@@ -26,15 +28,11 @@ logger = logging.getLogger("dellivery.main")
 class PiiFilter(logging.Filter):
     """Redact log messages and args before they reach a handler.
 
-    Uses app.policy.pii.redact_for_log when the Policy module exists.
-    TODO(S1): drop the try/except guard once app/policy/pii.py lands.
+    Every message and arg passes app.policy.pii.redact_for_log before it
+    reaches a handler. No secret or PII leaves through the logs.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
-        try:
-            from app.policy.pii import redact_for_log
-        except Exception:
-            return True  # Policy module not landed yet.
         if isinstance(record.msg, str):
             record.msg = redact_for_log(record.msg)
         if record.args:
@@ -77,19 +75,24 @@ async def lifespan(_: FastAPI):
     setup_logging()
     init_db()
     stop_event = threading.Event()
-    worker = None
+    workers: list[threading.Thread] = []
     if workers_enabled():
-        worker = threading.Thread(
-            target=run_worker_loop,
-            args=(stop_event,),
-            name="sweep-worker",
-            daemon=True,
-        )
-        worker.start()
+        for target, name in (
+            (run_worker_loop, "sweep-worker"),
+            (run_poll_loop, "ndr-poller"),
+        ):
+            worker = threading.Thread(
+                target=target,
+                args=(stop_event,),
+                name=name,
+                daemon=True,
+            )
+            worker.start()
+            workers.append(worker)
     logger.info("app started")
     yield
     stop_event.set()
-    if worker is not None:
+    for worker in workers:
         worker.join(timeout=5)
     logger.info("app stopped")
 

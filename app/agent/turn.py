@@ -608,16 +608,31 @@ class TurnRunner:
             return False
 
     def _masked_history(self, ctx: AgentContext) -> list[dict]:
-        """Last 8 turns, masked text only, no meta: safe to send to the LLM."""
+        """Last 8 turns, masked text only, no meta: safe to send to the LLM.
+
+        Pending address parts in meta are stripped too, in case a stored
+        masked copy still carries the confirmation card values.
+        """
         out = []
         for item in (ctx.history or [])[-MAX_HISTORY:]:
             if not isinstance(item, dict):
                 continue
             raw = item.get("text") or ""
+            masked = redact_for_llm(raw)
+            meta = item.get("meta")
+            pending = meta.get("pending") if isinstance(meta, dict) else None
+            if isinstance(pending, dict) and pending.get("type") in ("address", "address_draft"):
+                for key in ("line1", "landmark"):
+                    value = pending.get(key)
+                    if isinstance(value, str) and value.strip():
+                        masked = masked.replace(value, "[ADDRESS]")
+                pincode = pending.get("pincode")
+                if isinstance(pincode, str) and pincode.strip():
+                    masked = masked.replace(pincode, "[PIN]")
             out.append(
                 {
                     "sender": item.get("sender"),
-                    "text": redact_for_llm(raw),
+                    "text": masked,
                 }
             )
         return out

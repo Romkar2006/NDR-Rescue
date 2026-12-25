@@ -1,4 +1,4 @@
-from helpers import console_password, make_conv
+from console_helpers import console_password, make_conv
 
 
 def test_no_auth_401_wrong_401_right_200(db, client):

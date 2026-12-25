@@ -3,7 +3,7 @@ import uuid
 
 from app.models import Message
 from app.workflow import lifecycle
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def test_get_chat_hides_phone_address_and_key(db, client):

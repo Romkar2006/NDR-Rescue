@@ -1,5 +1,5 @@
 from app.models import Action, Incident, Message
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def _add_msg(db, conv, text, sender="customer", direction="in"):

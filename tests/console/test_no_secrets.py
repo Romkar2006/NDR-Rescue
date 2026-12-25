@@ -1,7 +1,7 @@
 import json
 import logging
 
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def test_responses_and_logs_contain_no_key_or_phone(db, client, caplog):

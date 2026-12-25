@@ -1,7 +1,7 @@
 import json
 
 from app.models import Action, Incident, Message
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def test_detail_has_timeline_actions_readback_incidents_and_no_key(db, client):

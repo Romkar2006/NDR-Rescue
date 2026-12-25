@@ -1,5 +1,5 @@
 from app.models import Incident, Message
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def test_takeover_sets_paused_and_release_clears(db, client):

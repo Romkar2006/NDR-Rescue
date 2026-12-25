@@ -1,5 +1,5 @@
 from app.models import Conversation, Message
-from helpers import make_conv
+from console_helpers import make_conv
 
 
 def test_desk_reply_with_promise_is_blocked_and_not_stored(db, client):

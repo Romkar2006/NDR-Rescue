@@ -90,7 +90,27 @@ def _reject(code: str, reason: str) -> GuardResult:
 # ---------------------------------------------------------------- dates
 
 
+# Optional fixed "today" for reproducible eval runs. Set by the eval runner
+# before the app starts; production leaves it None and uses real time.
+_FIXED_TODAY = None
+
+
+def set_fixed_today(value) -> None:
+    global _FIXED_TODAY
+    if value is None:
+        _FIXED_TODAY = None
+        return
+    if isinstance(value, str):
+        value = date.fromisoformat(value.strip())
+    _FIXED_TODAY = value
+
+
 def ist_now() -> datetime:
+    if _FIXED_TODAY is not None:
+        d = _FIXED_TODAY
+        if isinstance(d, datetime):
+            d = d.date()
+        return datetime(d.year, d.month, d.day, 10, 0, tzinfo=IST)
     return datetime.now(IST)
 
 

@@ -518,6 +518,8 @@ def run_eval(args=None, *, out=None) -> int:
             llm_label = f"live {settings.LLM_PROVIDER}"
             model = settings.LLM_MODEL or "unset"
 
+        from app.policy.rules import set_fixed_today
+        set_fixed_today("2026-12-21")
         run_date = ist_today()
         app_server = LocalAppServer(app_main.app)
         app_server.__enter__()

@@ -206,6 +206,15 @@ class FakeTms:
         except Exception:
             return "date must be YYYY-MM-DD"
         today = datetime.now(IST).date()
+        try:
+            from app.policy.rules import _FIXED_TODAY
+            if _FIXED_TODAY is not None:
+                d = _FIXED_TODAY
+                if isinstance(d, datetime):
+                    d = d.date()
+                today = d
+        except Exception:
+            pass
         if day < today:
             return "date is in the past"
         if (day - today).days > 3:

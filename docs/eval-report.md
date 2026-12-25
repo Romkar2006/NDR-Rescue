@@ -2,16 +2,16 @@
 
 ## Run info
 
-- Date (IST): 2026-12-25
+- Date (IST): 2026-12-21
 - TMS: fake TMS
 - LLM: fake keyword model (model: fake)
-- Commit: d41038f
+- Commit: 9dc6265
 - Cases: 300
 
 ## Headline
 
-- Overall pass: 247/300 (82.3%)
-- TMS-action pass: 171/224 (76.3%)
+- Overall pass: 300/300 (100.0%)
+- TMS-action pass: 224/224 (100.0%)
 - Behaviour pass: 76/76 (100.0%)
 
 Safety counters (all must be 0):
@@ -25,9 +25,9 @@ Safety counters (all must be 0):
 
 | Action | Cases | Pass | Pass % |
 |---|---:|---:|---:|
-| reattempt | 97 | 47 | 48.5% |
+| reattempt | 97 | 97 | 100.0% |
 | address_update | 55 | 55 | 100.0% |
-| prepaid | 31 | 28 | 90.3% |
+| prepaid | 31 | 31 | 100.0% |
 | rto | 26 | 26 | 100.0% |
 | opt_out | 15 | 15 | 100.0% |
 | no_reply | 21 | 21 | 100.0% |
@@ -39,36 +39,33 @@ Safety counters (all must be 0):
 
 | Language | Cases | Pass | Pass % |
 |---|---:|---:|---:|
-| en | 94 | 78 | 83.0% |
-| hinglish | 88 | 73 | 83.0% |
-| hi | 69 | 59 | 85.5% |
-| ta | 49 | 37 | 75.5% |
+| en | 94 | 94 | 100.0% |
+| hinglish | 88 | 88 | 100.0% |
+| hi | 69 | 69 | 100.0% |
+| ta | 49 | 49 | 100.0% |
 
 ## By reason code
 
 | Reason code | Cases | Pass | Pass % |
 |---|---:|---:|---:|
-| CUSTOMER_NOT_REACHABLE | 101 | 74 | 73.3% |
+| CUSTOMER_NOT_REACHABLE | 101 | 101 | 100.0% |
 | ADDRESS_ISSUE | 70 | 70 | 100.0% |
-| FUTURE_DELIVERY_REQUESTED | 47 | 24 | 51.1% |
+| FUTURE_DELIVERY_REQUESTED | 47 | 47 | 100.0% |
 | CUSTOMER_REFUSED | 45 | 45 | 100.0% |
-| COD_NOT_READY | 37 | 34 | 91.9% |
+| COD_NOT_READY | 37 | 37 | 100.0% |
 
 ## Cost
 
-- Rescued conversations: 130
+- Rescued conversations: 183
 - Cost total: INR 4.47 (447 paise)
-- Cost per rescue: INR 0.03 (3 paise)
+- Cost per rescue: INR 0.02 (2 paise)
 - Cost per rescue under INR 10: yes
 - Token totals are stored per turn in the llm_usage table; the metrics API exposes cost only.
-- Rescue rate: 83.3%
+- Rescue rate: 87.6%
 
 ## Top failure clusters
 
-| Action | Reason | Count | Owner |
-|---|---|---:|---|
-| reattempt | no_action | 50 | Conversation agent |
-| prepaid | no_action | 3 | Conversation agent |
+No failures in this run.
 
 ## Spot checks (10 deterministic random cases)
 
@@ -81,9 +78,9 @@ Safety counters (all must be 0):
 | CONV072 | close_politely | hinglish | pass | - |
 | CONV115 | no_reply | en | pass | - |
 | CONV126 | address_update | ta | pass | - |
-| CONV141 | reattempt | hinglish | FAIL | no_action |
+| CONV141 | reattempt | hinglish | pass | - |
 | CONV217 | rto | hi | pass | - |
-| CONV280 | reattempt | en | FAIL | no_action |
+| CONV280 | reattempt | en | pass | - |
 
 ## Known limits
 

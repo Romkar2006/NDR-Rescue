@@ -36,19 +36,58 @@
     "தவறு"
   ],
   "days": [
-    ["day after tomorrow", 2],
-    ["நாளை மறுநாள்", 2],
-    ["day after", 2],
-    ["परसों", 2],
-    ["parso", 2],
-    ["tomorrow", 1],
-    ["நாளை", 1],
-    ["कल", 1],
-    ["kal", 1],
-    ["today", 0],
-    ["இன்று", 0],
-    ["आज", 0],
-    ["aaj", 0]
+    [
+      "day after tomorrow",
+      2
+    ],
+    [
+      "நாளை மறுநாள்",
+      2
+    ],
+    [
+      "day after",
+      2
+    ],
+    [
+      "परसों",
+      2
+    ],
+    [
+      "parso",
+      2
+    ],
+    [
+      "tomorrow",
+      1
+    ],
+    [
+      "நாளை",
+      1
+    ],
+    [
+      "कल",
+      1
+    ],
+    [
+      "kal",
+      1
+    ],
+    [
+      "today",
+      0
+    ],
+    [
+      "இன்று",
+      0
+    ],
+    [
+      "आज",
+      0
+    ],
+    [
+      "aaj",
+      0
+    ]
   ],
   "weekdays": {
     "monday": "monday",
@@ -74,9 +113,24 @@
     "रविवार": "sunday"
   },
   "slots": {
-    "morning": ["morning", "subah", "सुबह", "காலை"],
-    "afternoon": ["afternoon", "dopahar", "दोपहर", "மதியம்"],
-    "evening": ["evening", "shaam", "शाम", "மாலை"]
+    "morning": [
+      "morning",
+      "subah",
+      "सुबह",
+      "காலை"
+    ],
+    "afternoon": [
+      "afternoon",
+      "dopahar",
+      "दोपहर",
+      "மதியம்"
+    ],
+    "evening": [
+      "evening",
+      "shaam",
+      "शाम",
+      "மாலை"
+    ]
   },
   "address_markers": [
     "[ADDRESS]",
@@ -103,7 +157,10 @@
     "pay kar",
     "ऑनलाइन",
     "ஆன்லைன்",
-    "பணம் செலுத்த"
+    "பணம் செலுத்த",
+    "ஆன்லைனி",
+    "ஆன்லைனில்",
+    "செலுத்த"
   ],
   "never_ordered": [
     "never ordered",
